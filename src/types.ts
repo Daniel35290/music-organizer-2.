@@ -1,5 +1,5 @@
 export type Track = {
-  id: number
+  id: string
   title: string
   artist: string
   album: string
