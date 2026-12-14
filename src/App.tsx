@@ -109,15 +109,29 @@ function App() {
   }
   const submitAuth = async (event: FormEvent) => {
     event.preventDefault()
-    if (!supabase) return
-    setAuthBusy(true); setAuthMessage('')
-    const result = authMode === 'signup'
-      ? await supabase.auth.signUp({ email, password })
-      : await supabase.auth.signInWithPassword({ email, password })
-    setAuthBusy(false)
-    if (result.error) setAuthMessage(result.error.message)
-    else if (authMode === 'signup' && !result.data.session) setAuthMessage('Conta criada! Confira seu e-mail para confirmar o cadastro e depois entre.')
-    else setAuthMessage('Login realizado.')
+    if (!supabase) {
+      setAuthMessage('Conexão com o Supabase não configurada. Verifique as variáveis da Vercel.')
+      return
+    }
+    setAuthBusy(true)
+    setAuthMessage('')
+    try {
+      const result = authMode === 'signup'
+        ? await supabase.auth.signUp({ email: email.trim(), password })
+        : await supabase.auth.signInWithPassword({ email: email.trim(), password })
+
+      if (result.error) {
+        setAuthMessage(result.error.message)
+      } else if (authMode === 'signup' && !result.data.session) {
+        setAuthMessage('Conta criada! Confira seu e-mail para confirmar o cadastro e depois entre.')
+      } else {
+        setAuthMessage('Login realizado.')
+      }
+    } catch {
+      setAuthMessage('Não foi possível conectar agora. Confira sua internet e tente novamente.')
+    } finally {
+      setAuthBusy(false)
+    }
   }
   const signOut = async () => { if (supabase) await supabase.auth.signOut(); setAuthMessage('Você saiu da conta.') }
 
