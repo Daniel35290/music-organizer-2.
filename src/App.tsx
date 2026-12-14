@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import type { FormEvent } from 'react'
 import { Activity, Album, ArrowDownUp, AudioLines, Disc3, Heart, Library, ListMusic, Music2, Plus, Search, Settings2, SlidersHorizontal, Sparkles, Users, X } from 'lucide-react'
 
 type Track = { id: number; title: string; artist: string; album: string; year: number; duration: string; liked: boolean; kind?: string }
@@ -29,7 +30,7 @@ function App() {
   const filtered = useMemo(() => tracks.filter(t => [t.title, t.artist, t.album].join(' ').toLowerCase().includes(query.toLowerCase())), [tracks, query])
   const artists = new Set(tracks.map(t => t.artist)).size
   const toggleLike = (id: number) => setTracks(items => items.map(t => t.id === id ? { ...t, liked: !t.liked } : t))
-  const addTrack = (event: React.FormEvent) => {
+  const addTrack = (event: FormEvent) => {
     event.preventDefault()
     if (!title.trim() || !artist.trim()) return
     setTracks(items => [{ id: Math.max(0, ...items.map(t => t.id)) + 1, title: title.trim(), artist: artist.trim(), album: 'Não informado', year: new Date().getFullYear(), duration: '--:--', liked: false }, ...items])
