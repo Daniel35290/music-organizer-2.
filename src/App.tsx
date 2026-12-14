@@ -28,6 +28,7 @@ function App() {
   const [tracks, setTracks] = useState<Track[]>(() => loadTracks(initialTracks))
   const [isSaved, setIsSaved] = useState(true)
   const [user, setUser] = useState<User | null>(null)
+  const [cloudReady, setCloudReady] = useState(false)
   const [authLoading, setAuthLoading] = useState(Boolean(supabase))
   const [authMode, setAuthMode] = useState<'login' | 'signup'>('login')
   const [email, setEmail] = useState('')
@@ -53,8 +54,9 @@ function App() {
   }, [tracks])
 
   useEffect(() => {
-    if (!supabase || !user) return
+    if (!supabase || !user) { setCloudReady(false); return }
     let cancelled = false
+    setCloudReady(false)
     const sync = async () => {
       setAuthMessage('Sincronizando biblioteca...')
       const { data, error } = await supabase!.from('tracks').select('id,title,artist,album,release_year,duration,is_favorite,version_label').order('created_at', { ascending: true })
@@ -64,11 +66,12 @@ function App() {
       if (remote.length > 0) {
         setTracks(remote.map(t => ({ id: t.id, title: t.title, artist: t.artist, album: t.album || 'Não informado', year: t.release_year ?? new Date().getFullYear(), duration: t.duration ?? '--:--', liked: t.is_favorite, ...(t.version_label ? { kind: t.version_label } : {}) })))
         setAuthMessage('Biblioteca sincronizada com a nuvem.')
+        setCloudReady(true)
       } else if (tracks.length > 0) {
         const rows = tracks.map(t => ({ id: t.id, user_id: user.id, title: t.title, artist: t.artist, album: t.album, release_year: t.year, duration: t.duration, is_favorite: t.liked, version_label: t.kind ?? null }))
         const { error: saveError } = await supabase!.from('tracks').upsert(rows)
-        if (!cancelled) setAuthMessage(saveError ? 'Erro ao enviar músicas: ' + saveError.message : 'Suas músicas foram enviadas para a nuvem.')
-      } else setAuthMessage('Biblioteca conectada à nuvem.')
+        if (!cancelled) { setAuthMessage(saveError ? 'Erro ao enviar músicas: ' + saveError.message : 'Suas músicas foram enviadas para a nuvem.'); setCloudReady(!saveError) }
+      } else { setAuthMessage('Biblioteca conectada à nuvem.'); setCloudReady(true) }
     }
     void sync()
     return () => { cancelled = true }
@@ -77,7 +80,7 @@ function App() {
   }, [user?.id])
 
   useEffect(() => {
-    if (!supabase || !user) return
+    if (!supabase || !user || !cloudReady) return
     const save = async () => {
       const rows = tracks.map(t => ({ id: t.id, user_id: user.id, title: t.title, artist: t.artist, album: t.album, release_year: t.year, duration: t.duration, is_favorite: t.liked, version_label: t.kind ?? null }))
       const { error } = await supabase!.from('tracks').upsert(rows)
@@ -85,7 +88,7 @@ function App() {
       else setAuthMessage('Todas as alterações estão sincronizadas.')
     }
     void save()
-  }, [tracks, user?.id])
+  }, [tracks, user?.id, cloudReady])
 
   const [active, setActive] = useState('Visão geral')
   const [query, setQuery] = useState('')
