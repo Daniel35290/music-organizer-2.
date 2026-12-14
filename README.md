@@ -8,10 +8,11 @@ Esta primeira entrega cria a base visual e funcional do produto:
 - Dashboard com resumo da biblioteca.
 - Lista de faixas com busca por música, artista e álbum.
 - Favoritar e desfavoritar faixas.
-- Adicionar faixas manualmente (dados locais de demonstração).
+- Adicionar faixas manualmente.
+- Salvamento automático da biblioteca no armazenamento local do navegador.
 - Layout responsivo para desktop e celular.
 
-> Os dados desta versão ficam apenas no estado local do navegador. Ainda não existe persistência, login ou conexão com Spotify.
+> Nesta etapa, os dados ficam salvos neste navegador e dispositivo. Ainda não existe sincronização entre dispositivos, login ou conexão com Spotify.
 
 ## Tecnologias
 
