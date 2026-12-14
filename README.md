@@ -22,17 +22,26 @@ npm run dev
 ```
 
 ## Configurar Supabase
-1. Crie um projeto em https://supabase.com.
-2. No painel do projeto, abra **SQL Editor** e execute o arquivo `supabase/schema.sql`.
-3. Em **Project Settings > API**, copie a Project URL e a chave publicável (anon/public).
-4. Crie um arquivo `.env.local` na raiz com:
+
+O projeto já contém a tela de cadastro/login e o esquema da tabela `tracks`.
+
+### Desenvolvimento local
+1. No Supabase, copie a **Project URL** e a chave **Publishable** (ou a chave pública `anon` de projetos antigos).
+2. Crie `.env.local` na raiz:
    ```env
    VITE_SUPABASE_URL=https://SEU-PROJETO.supabase.co
-   VITE_SUPABASE_ANON_KEY=SUA_CHAVE_PUBLICA
+   VITE_SUPABASE_PUBLISHABLE_KEY=SUA_CHAVE_PUBLICA
    ```
-5. Reinicie o servidor de desenvolvimento.
+3. Nunca use uma chave `secret` ou `service_role` no frontend.
 
-O cliente Supabase fica em `src/lib/supabase.ts`. Sem as variáveis de ambiente, o aplicativo não inicializa a conexão remota e continua usando o armazenamento local.
+### Publicação na Vercel
+1. Abra o projeto na Vercel e entre em **Settings > Environment Variables**.
+2. Cadastre `VITE_SUPABASE_URL` com a URL do projeto Supabase.
+3. Cadastre `VITE_SUPABASE_PUBLISHABLE_KEY` com a chave pública Publishable.
+4. Marque os ambientes **Production**, **Preview** e **Development**.
+5. Salve e faça um novo deploy para as variáveis entrarem no build.
+
+Sem essas variáveis, o aplicativo continua no modo local e a autenticação fica desativada. O cliente Supabase fica em `src/lib/supabase.ts`.
 
 ## Segurança
 - Nunca coloque service_role keys, senhas ou tokens privados no frontend.
