@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
+import type { Track } from './types'
+import { loadTracks, saveTracks } from './lib/libraryStorage'
 import { Activity, Album, ArrowDownUp, AudioLines, Disc3, Heart, Library, ListMusic, Music2, Plus, Search, Settings2, SlidersHorizontal, Sparkles, Users, X } from 'lucide-react'
 
-type Track = { id: number; title: string; artist: string; album: string; year: number; duration: string; liked: boolean; kind?: string }
 const initialTracks: Track[] = [
   { id: 1, title: 'Leão', artist: 'Marília Mendonça', album: 'Decretos Reais', year: 2023, duration: '2:48', liked: true },
   { id: 2, title: 'Infiel', artist: 'Marília Mendonça', album: 'Marília Mendonça', year: 2016, duration: '3:16', liked: true },
@@ -19,7 +20,17 @@ const navItems = [
   { label: 'Playlists', icon: ListMusic },
 ]
 function App() {
-  const [tracks, setTracks] = useState(initialTracks)
+  const [tracks, setTracks] = useState<Track[]>(() => loadTracks(initialTracks))
+  const [isSaved, setIsSaved] = useState(true)
+
+  useEffect(() => {
+    try {
+      saveTracks(tracks)
+      setIsSaved(true)
+    } catch {
+      setIsSaved(false)
+    }
+  }, [tracks])
   const [active, setActive] = useState('Visão geral')
   const [query, setQuery] = useState('')
   const [showAdd, setShowAdd] = useState(false)
@@ -49,7 +60,7 @@ function App() {
       <div className="sidebar-bottom"><div className="mini-profile"><div className="avatar">MO</div><div><strong>Minha música</strong><small>Biblioteca pessoal</small></div><Settings2 size={17} /></div><div className="version">MUSIC ORGANIZER <span>v0.1.0</span></div></div>
     </aside>
     <main className="main-area">
-      <header className="topbar"><div className="breadcrumb">Workspace <span>/</span> {active}</div><div className="top-actions"><span className="status-dot"></span><span className="local-label">Modo demonstração</span><button className="icon-button" aria-label="Configurações"><Settings2 size={18}/></button></div></header>
+      <header className="topbar"><div className="breadcrumb">Workspace <span>/</span> {active}</div><div className="top-actions"><span className="status-dot"></span><span className="local-label">{isSaved ? "Salvo neste dispositivo" : "Falha ao salvar"}</span><button className="icon-button" aria-label="Configurações"><Settings2 size={18}/></button></div></header>
       <div className="content">
         <section className="welcome-row"><div><div className="eyebrow"><span></span> SEU UNIVERSO MUSICAL</div><h1>{active === 'Visão geral' ? 'Sua música, em ordem.' : active}</h1><p>Uma biblioteca mais limpa. Uma experiência mais sua.</p></div><button className="primary-button" onClick={() => setShowAdd(true)}><Plus size={17}/> Adicionar música</button></section>
         <section className="stats-grid">
@@ -63,7 +74,7 @@ function App() {
           <div className="toolbar"><div className="search-box"><Search size={17}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Buscar música, artista ou álbum..."/>{query && <button onClick={() => setQuery('')} aria-label="Limpar busca"><X size={15}/></button>}</div><button className="sort-button" onClick={() => setTracks(items => [...items].reverse())}><ArrowDownUp size={16}/> Ordem</button></div>
           <div className="track-head"><span>#</span><span>TÍTULO</span><span>ÁLBUM</span><span>ANO</span><span>TEMPO</span><span></span></div>
           <div className="track-list">{filtered.map((track, index) => <div className="track-row" key={track.id}><span className="track-index">{String(index + 1).padStart(2, '0')}</span><div className="track-title"><div className="cover"><Music2 size={17}/></div><div><strong>{track.title}</strong><small>{track.artist}{track.kind && <em>{track.kind}</em>}</small></div></div><span className="album-name">{track.album}</span><span className="muted-cell">{track.year}</span><span className="muted-cell">{track.duration}</span><button className={track.liked ? 'heart-button liked' : 'heart-button'} onClick={() => toggleLike(track.id)} aria-label={track.liked ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}><Heart size={17} fill={track.liked ? 'currentColor' : 'none'}/></button></div>)}{filtered.length === 0 && <div className="empty-state">Nenhuma faixa encontrada. Tente outro termo.</div>}</div>
-          <div className="table-footer"><span>Exibindo {filtered.length} de {tracks.length} faixas</span><span>Dados locais de demonstração</span></div>
+          <div className="table-footer"><span>Exibindo {filtered.length} de {tracks.length} faixas</span><span>Salvamento automático neste dispositivo</span></div>
         </section>
         <footer className="page-footer"><span>Feito para quem leva música a sério.</span><span><span className="footer-dot"></span> Projeto em desenvolvimento</span></footer>
       </div>
